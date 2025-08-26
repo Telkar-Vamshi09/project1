@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanaraBank | Modern Online Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .transaction-card {
+            transition: all 0.3s ease;
+        }
+        
+        .transaction-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .flip-card {
+            perspective: 1000px;
+        }
+        
+        .flip-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+        }
+        
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s forwards;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .count-up {
+            transition: all 1s ease-out;
+        }
+        
+        .canara-red {
+            background-color: #E31937;
+        }
+        
+        .canara-red-text {
+            color: #E31937;
+        }
+        
+        .canara-red-border {
+            border-color: #E31937;
+        }
+        
+        .canara-red-bg {
+            background-color: #E31937;
+        }
+        
+        .canara-yellow {
+            background-color: #FFD700;
+        }
+        
+        .canara-yellow-text {
+            color: #FFD700;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Login Page (Default View) -->
+    <div id="login-page" class="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-gray-100">
+        <div class="glass-card rounded-2xl p-8 w-full max-w-md mx-4 slide-in">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 canara-red rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-university text-white text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">CanaraBank</h1>
+                <p class="text-gray-600 mt-2">Secure online banking</p>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" id="username" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Enter your username">
+                </div>
+                
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Enter your password">
+                        <button type="button" class="absolute right-3 top-2 text-gray-500" onclick="togglePasswordVisibility()">
+                            <i class="fas fa-eye" id="eye-icon"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="remember" class="ml-2 block text-sm text-gray-700">Remember me</label>
+                    </div>
+                    <a href="#" class="text-sm canara-red-text hover:underline">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="w-full canara-red-bg hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium transition duration-300 transform hover:scale-105">
+                    Sign In
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">Don't have an account? <a href="#" class="canara-red-text font-medium hover:underline" onclick="showSignup()">Sign up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Page (Hidden by default) -->
+    <div id="signup-page" class="hidden flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-gray-100">
+        <div class="glass-card rounded-2xl p-8 w-full max-w-md mx-4">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 canara-red rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-plus text-white text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">Create Account</h1>
+                <p class="text-gray-600 mt-2">Join CanaraBank today</p>
+            </div>
+            
+            <form id="signup-form" class="space-y-4">
+                <div>
+                    <label for="fullname" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="fullname" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="John Doe">
+                </div>
+                
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="email" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="john@example.com">
+                </div>
+                
+                <div>
+                    <label for="signup-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="signup-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Create password">
+                        <button type="button" class="absolute right-3 top-2 text-gray-500" onclick="toggleSignupPasswordVisibility()">
+                            <i class="fas fa-eye" id="signup-eye-icon"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Minimum 8 characters with numbers</p>
+                </div>
+                
+                <div>
+                    <label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                    <input type="password" id="confirm-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Confirm password">
+                </div>
+                
+                <button type="submit" class="w-full canara-red-bg hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium transition duration-300 transform hover:scale-105">
+                    Create Account
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">Already have an account? <a href="#" class="canara-red-text font-medium hover:underline" onclick="showLogin()">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page (Hidden by default) -->
+    <div id="dashboard-page" class="hidden min-h-screen bg-gray-50">
+        <!-- Sidebar -->
+        <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg">
+            <div class="flex items-center justify-center h-16 px-4 canara-red">
+                <div class="flex items-center">
+                    <i class="fas fa-university text-white text-2xl mr-2"></i>
+                    <span class="text-white font-bold text-xl">CanaraBank</span>
+                </div>
+            </div>
+            <div class="px-4 py-6">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                        <i class="fas fa-user canara-red-text text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900" id="dashboard-username">John Doe</p>
+                        <p class="text-xs text-gray-500">Premium Member</p>
+                    </div>
+                </div>
+                
+                <nav class="space-y-1">
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md bg-red-50 canara-red-text">
+                        <i class="fas fa-home mr-3 canara-red-text"></i>
+                        Dashboard
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-100">
+                        <i class="fas fa-exchange-alt mr-3 text-gray-500"></i>
+                        Transfer Money
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-100" onclick="showTransactions()">
+                        <i class="fas fa-history mr-3 text-gray-500"></i>
+                        Transactions
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-100">
+                        <i class="fas fa-credit-card mr-3 text-gray-500"></i>
+                        Cards
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-100">
+                        <i class="fas fa-cog mr-3 text-gray-500"></i>
+                        Settings
+                    </a>
+                </nav>
+            </div>
+            <div class="absolute bottom-0 w-full px-4 py-3 border-t">
+                <button onclick="logout()" class="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900 w-full">
+                    <i class="fas fa-sign-out-alt mr-3"></i>
+                    Sign Out
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="ml-64">
+            <!-- Topbar -->
+            <header class="bg-white shadow-sm">
+                <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
+                    <h1 class="text-lg font-semibold text-gray-900">Dashboard</h1>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-1 rounded-full text-gray-500 hover:text-gray-700 focus:outline-none">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute top-0 right-0 h-2 w-2 rounded-full canara-red-bg"></span>
+                        </button>
+                        <button class="p-1 rounded-full text-gray-500 hover:text-gray-700 focus:outline-none">
+                            <i class="fas fa-envelope text-xl"></i>
+                            <span class="absolute top-0 right-0 h-2 w-2 rounded-full canara-red-bg"></span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Dashboard Content -->
+            <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <!-- Welcome Banner -->
+                <div class="bg-gradient-to-r from-red-500 to-red-600 rounded-xl p-6 text-white mb-6">
+                    <h2 class="text-2xl font-bold mb-2">Welcome back, <span id="welcome-username">John</span>!</h2>
+                    <p class="opacity-90">You have 3 new notifications and 1 pending transaction.</p>
+                </div>
+                
+                <!-- Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Balance Card -->
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover transition">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Total Balance</p>
+                                <h3 class="text-3xl font-bold text-gray-900 mt-1">
+                                    ₹<span id="balance-counter" class="count-up">0.00</span>
+                                </h3>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                                <i class="fas fa-wallet canara-red-text text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-6 flex space-x-3">
+                            <button class="flex-1 canara-red-bg hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium text-sm transition duration-300 transform hover:scale-105">
+                                Deposit
+                            </button>
+                            <button class="flex-1 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 py-2 px-4 rounded-lg font-medium text-sm transition duration-300 transform hover:scale-105">
+                                Withdraw
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Transfer Card -->
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover transition">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Transfer</h3>
+                        <form class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">To Account</label>
+                                <select class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                                    <option>Select recipient</option>
+                                    <option>Alice Johnson (•••• 5678)</option>
+                                    <option>Bob Smith (•••• 1234)</option>
+                                    <option>XYZ Corporation (•••• 9012)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Amount</label>
+                                <input type="text" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="₹0.00">
+                            </div>
+                            <button type="submit" class="w-full canara-red-bg hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium text-sm transition duration-300 transform hover:scale-105">
+                                Transfer Now
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Recent Transactions Preview -->
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover transition">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Recent Transactions</h3>
+                            <a href="#" class="text-sm canara-red-text hover:underline" onclick="showTransactions()">View All</a>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-arrow-down text-green-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Deposit</p>
+                                    <p class="text-xs text-gray-500">Today, 10:45 AM</p>
+                                </div>
+                                <div class="text-sm font-medium text-green-600">+₹500.00</div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-arrow-up text-red-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Electric Bill</p>
+                                    <p class="text-xs text-gray-500">Yesterday, 2:30 PM</p>
+                                </div>
+                                <div class="text-sm font-medium text-red-600">-₹85.23</div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-arrow-down text-green-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Salary</p>
+                                    <p class="text-xs text-gray-500">May 1, 9:00 AM</p>
+                                </div>
+                                <div class="text-sm font-medium text-green-600">+₹3,200.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Flip Cards Section -->
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Your Accounts</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Checking Account -->
+                    <div class="flip-card h-48">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-card-front bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shadow-sm p-6 text-white h-full flex flex-col justify-between">
+                                <div>
+                                    <p class="text-sm opacity-80">Checking Account</p>
+                                    <h3 class="text-2xl font-bold mt-1">•••• 4512</h3>
+                                </div>
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <p class="text-xs opacity-80">Available Balance</p>
+                                        <p class="text-xl font-semibold">₹8,421.75</p>
+                                    </div>
+                                    <div class="text-2xl">
+                                        <i class="fab fa-cc-visa"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flip-card-back bg-white rounded-xl shadow-sm p-6 h-full flex flex-col justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Account Details</p>
+                                    <div class="mt-2 space-y-2">
+                                        <p class="text-xs text-gray-700">Routing: 021000021</p>
+                                        <p class="text-xs text-gray-700">SWIFT: BOFAUS3N</p>
+                                        <p class="text-xs text-gray-700">Opened: 05/2018</p>
+                                    </div>
+                                </div>
+                                <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg font-medium text-sm transition">
+                                    View Statements
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Savings Account -->
+                    <div class="flip-card h-48">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-card-front bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl shadow-sm p-6 text-white h-full flex flex-col justify-between">
+                                <div>
+                                    <p class="text-sm opacity-80">Savings Account</p>
+                                    <h3 class="text-2xl font-bold mt-1">•••• 7823</h3>
+                                </div>
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <p class="text-xs opacity-80">Available Balance</p>
+                                        <p class="text-xl font-semibold">₹12,650.40</p>
+                                    </div>
+                                    <div class="text-2xl">
+                                        <i class="fas fa-piggy-bank"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flip-card-back bg-white rounded-xl shadow-sm p-6 h-full flex flex-col justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Account Details</p>
+                                    <div class="mt-2 space-y-2">
+                                        <p class="text-xs text-gray-700">APY: 1.25%</p>
+                                        <p class="text-xs text-gray-700">Interest: ₹14.20/mo</p>
+                                        <p class="text-xs text-gray-700">Opened: 11/2020</p>
+                                    </div>
+                                </div>
+                                <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg font-medium text-sm transition">
+                                    View Statements
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Credit Card -->
+                    <div class="flip-card h-48">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-card-front bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl shadow-sm p-6 text-white h-full flex flex-col justify-between">
+                                <div>
+                                    <p class="text-sm opacity-80">Credit Card</p>
+                                    <h3 class="text-2xl font-bold mt-1">•••• 2389</h3>
+                                </div>
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <p class="text-xs opacity-80">Current Balance</p>
+                                        <p class="text-xl font-semibold">₹1,245.50</p>
+                                    </div>
+                                    <div class="text-2xl">
+                                        <i class="fab fa-cc-mastercard"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flip-card-back bg-white rounded-xl shadow-sm p-6 h-full flex flex-col justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Card Details</p>
+                                    <div class="mt-2 space-y-2">
+                                        <p class="text-xs text-gray-700">Limit: ₹5,000.00</p>
+                                        <p class="text-xs text-gray-700">Due: May 25, 2023</p>
+                                        <p class="text-xs text-gray-700">Min Payment: ₹25.00</p>
+                                    </div>
+                                </div>
+                                <button class="w-full bg-gray-800 hover:bg-gray-900 text-white py-2 px-4 rounded-lg font-medium text-sm transition">
+                                    Pay Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="grid grid-cols-5 bg-gray-50 px-6 py-3 text-sm font-medium text-gray-500">
+                        <div>Date</div>
+                        <div>Description</div>
+                        <div>Category</div>
+                        <div>Status</div>
+                        <div class="text-right">Amount</div>
+                    </div>
+                    <div class="divide-y divide-gray-200">
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">May 5, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-shopping-bag text-blue-600 text-sm"></i>
+                                </div>
+                                <span>Amazon Purchase</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Shopping</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Completed</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-red-600">-₹89.99</div>
+                        </div>
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">May 3, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-arrow-down text-green-600 text-sm"></i>
+                                </div>
+                                <span>Direct Deposit</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Income</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Completed</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-green-600">+₹500.00</div>
+                        </div>
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">May 1, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-money-bill-wave text-purple-600 text-sm"></i>
+                                </div>
+                                <span>Rent Payment</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Housing</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">Pending</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-red-600">-₹1,200.00</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Transactions Page (Hidden by default) -->
+    <div id="transactions-page" class="hidden min-h-screen bg-gray-50">
+        <!-- Sidebar (Same as Dashboard) -->
+        <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg">
+            <div class="flex items-center justify-center h-16 px-4 canara-red">
+                <div class="flex items-center">
+                    <i class="fas fa-university text-white text-2xl mr-2"></i>
+                    <span class="text-white font-bold text-xl">CanaraBank</span>
+                </div>
+            </div>
+            <div class="px-4 py-6">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                        <i class="fas fa-user canara-red-text text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900" id="transactions-username">John Doe</p>
+                        <p class="text-xs text-gray-500">Premium Member</p>
+                    </div>
+                </div>
+                
+                <nav class="space-y-1">
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-100" onclick="showDashboard()">
+                        <i class="fas fa-home mr-3 text-gray-500"></i>
+                        Dashboard
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-100">
+                        <i class="fas fa-exchange-alt mr-3 text-gray-500"></i>
+                        Transfer Money
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md bg-red-50 canara-red-text">
+                        <i class="fas fa-history mr-3 canara-red-text"></i>
+                        Transactions
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-100">
+                        <i class="fas fa-credit-card mr-3 text-gray-500"></i>
+                        Cards
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-100">
+                        <i class="fas fa-cog mr-3 text-gray-500"></i>
+                        Settings
+                    </a>
+                </nav>
+            </div>
+            <div class="absolute bottom-0 w-full px-4 py-3 border-t">
+                <button onclick="logout()" class="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900 w-full">
+                    <i class="fas fa-sign-out-alt mr-3"></i>
+                    Sign Out
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="ml-64">
+            <!-- Topbar -->
+            <header class="bg-white shadow-sm">
+                <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
+                    <h1 class="text-lg font-semibold text-gray-900">Transaction History</h1>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-1 rounded-full text-gray-500 hover:text-gray-700 focus:outline-none">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute top-0 right-0 h-2 w-2 rounded-full canara-red-bg"></span>
+                        </button>
+                        <button class="p-1 rounded-full text-gray-500 hover:text-gray-700 focus:outline-none">
+                            <i class="fas fa-envelope text-xl"></i>
+                            <span class="absolute top-0 right-0 h-2 w-2 rounded-full canara-red-bg"></span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Transactions Content -->
+            <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <!-- Filters -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4 md:mb-0">All Transactions</h2>
+                        <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+                            <select class="px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm">
+                                <option>All Accounts</option>
+                                <option>Checking (•••• 4512)</option>
+                                <option>Savings (•••• 7823)</option>
+                                <option>Credit Card (•••• 2389)</option>
+                            </select>
+                            <select class="px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm">
+                                <option>All Categories</option>
+                                <option>Income</option>
+                                <option>Shopping</option>
+                                <option>Bills</option>
+                                <option>Transfer</option>
+                            </select>
+                            <div class="relative">
+                                <input type="text" class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm" placeholder="Search">
+                                <div class="absolute left-3 top-2.5 text-gray-400">
+                                    <i class="fas fa-search"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-center space-x-2 mb-3 sm:mb-0">
+                            <span class="text-sm text-gray-600">Date Range:</span>
+                            <button class="px-3 py-1 text-sm bg-blue-50 text-blue-600 rounded-full">Last 30 days</button>
+                            <button class="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded-full">Last 90 days</button>
+                            <button class="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded-full">Custom</button>
+                        </div>
+                        <button class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition flex items-center">
+                            <i class="fas fa-download mr-2"></i>
+                            Export
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Transactions List -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="grid grid-cols-5 bg-gray-50 px-6 py-3 text-sm font-medium text-gray-500">
+                        <div>Date</div>
+                        <div>Description</div>
+                        <div>Category</div>
+                        <div>Status</div>
+                        <div class="text-right">Amount</div>
+                    </div>
+                    <div class="divide-y divide-gray-200">
+                        <!-- Transaction items will be added here dynamically -->
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">May 5, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-shopping-bag text-blue-600 text-sm"></i>
+                                </div>
+                                <span>Amazon Purchase</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Shopping</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Completed</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-red-600">-₹89.99</div>
+                        </div>
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">May 5, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-utensils text-green-600 text-sm"></i>
+                                </div>
+                                <span>Starbucks Coffee</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Food & Dining</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Completed</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-red-600">-₹5.75</div>
+                        </div>
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">May 3, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-arrow-down text-green-600 text-sm"></i>
+                                </div>
+                                <span>Direct Deposit</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Income</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Completed</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-green-600">+₹500.00</div>
+                        </div>
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">May 1, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-money-bill-wave text-purple-600 text-sm"></i>
+                                </div>
+                                <span>Rent Payment</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Housing</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">Pending</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-red-600">-₹1,200.00</div>
+                        </div>
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">Apr 28, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-bolt text-red-600 text-sm"></i>
+                                </div>
+                                <span>Electric Bill</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Utilities</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Completed</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-red-600">-₹85.23</div>
+                        </div>
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">Apr 25, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-shopping-cart text-blue-600 text-sm"></i>
+                                </div>
+                                <span>Grocery Store</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Groceries</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Completed</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-red-600">-₹127.45</div>
+                        </div>
+                        <div class="grid grid-cols-5 px-6 py-4 items-center hover:bg-gray-50 transition transaction-card">
+                            <div class="text-sm text-gray-900">Apr 20, 2023</div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-arrow-down text-green-600 text-sm"></i>
+                                </div>
+                                <span>Salary Deposit</span>
+                            </div>
+                            <div class="text-sm text-gray-500">Income</div>
+                            <div>
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Completed</span>
+                            </div>
+                            <div class="text-right text-sm font-medium text-green-600">+₹3,200.00</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="px-6 py-4 bg-gray-50 flex items-center justify-between border-t border-gray-200">
+                        <div class="flex-1 flex justify-between sm:hidden">
+                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                Previous
+                            </a>
+                            <a href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                Next
+                            </a>
+                        </div>
+                        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                            <div>
+                                <p class="text-sm text-gray-700">
+                                    Showing <span class="font-medium">1</span> to <span class="font-medium">7</span> of <span class="font-medium">42</span> transactions
+                                </p>
+                            </div>
+                            <div>
+                                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                                    <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                        <span class="sr-only">Previous</span>
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                    <a href="#" aria-current="page" class="z-10 bg-blue-50 border-blue-500 text-blue-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                        1
+                                    </a>
+                                    <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                        2
+                                    </a>
+                                    <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                        3
+                                    </a>
+                                    <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                                        ...
+                                    </span>
+                                    <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                        8
+                                    </a>
+                                    <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                        <span class="sr-only">Next</span>
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Success Notification -->
+    <div id="success-notification" class="fixed top-4 right-4 hidden">
+        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-lg shadow-lg max-w-sm">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-check-circle text-green-500"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium" id="success-message">Success message here</p>
+                </div>
+                <div class="ml-auto pl-3">
+                    <button onclick="hideNotification('success-notification')" class="text-green-700 hover:text-green-900">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Notification -->
+    <div id="error-notification" class="fixed top-4 right-4 hidden">
+        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg shadow-lg max-w-sm">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-exclamation-circle text-red-500"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium" id="error-message">Error message here</p>
+                </div>
+                <div class="ml-auto pl-3">
+                    <button onclick="hideNotification('error-notification')" class="text-red-700 hover:text-red-900">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loginPage = document.getElementById('login-page');
+        const signupPage = document.getElementById('signup-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const transactionsPage = document.getElementById('transactions-page');
+        
+        // Form elements
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        
+        // Notification elements
+        const successNotification = document.getElementById('success-notification');
+        const errorNotification = document.getElementById('error-notification');
+        
+        // Toggle between login and signup pages
+        function showSignup() {
+            loginPage.classList.add('hidden');
+            signupPage.classList.remove('hidden');
+        }
+        
+        function showLogin() {
+            signupPage.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+        }
+        
+        // Show dashboard after login
+        function showDashboard() {
+            loginPage.classList.add('hidden');
+            signupPage.classList.add('hidden');
+            transactionsPage.classList.add('hidden');
+            dashboardPage.classList.remove('hidden');
+            
+            // Update username in dashboard
+            const username = document.getElementById('username').value || 'John';
+            document.getElementById('dashboard-username').textContent = username;
+            document.getElementById('transactions-username').textContent = username;
+            document.getElementById('welcome-username').textContent = username.split(' ')[0];
+            
+            // Animate balance counter
+            animateBalanceCounter();
+        }
+        
+        // Show transactions page
+        function showTransactions() {
+            dashboardPage.classList.add('hidden');
+            transactionsPage.classList.remove('hidden');
+        }
+        
+        // Logout function
+        function logout() {
+            dashboardPage.classList.add('hidden');
+            transactionsPage.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            
+            // Reset forms
+            loginForm.reset();
+            signupForm.reset();
+            
+            showNotification('success-notification', 'You have been successfully logged out.');
+        }
+        
+        // Toggle password visibility
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+        
+        function toggleSignupPasswordVisibility() {
+            const passwordInput = document.getElementById('signup-password');
+            const eyeIcon = document.getElementById('signup-eye-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+        
+        // Show notification
+        function showNotification(type, message) {
+            const notification = document.getElementById(type);
+            const messageElement = document.getElementById(`${type.split('-')[0]}-message`);
+            
+            messageElement.textContent = message;
+            notification.classList.remove('hidden');
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 5000);
+        }
+        
+        // Hide notification
+        function hideNotification(type) {
+            document.getElementById(type).classList.add('hidden');
+        }
+        
+        // Animate balance counter
+        function animateBalanceCounter() {
+            const balanceCounter = document.getElementById('balance-counter');
+            const targetBalance = 0;
+            const duration = 2000; // 2 seconds
+            const steps = 100;
+            const increment = targetBalance / steps;
+            let current = 0;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= targetBalance) {
+                    clearInterval(timer);
+                    current = targetBalance;
+                }
+                balanceCounter.textContent = current.toFixed(2);
+            }, duration / steps);
+        }
+        
+        // Form submissions
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            showDashboard();
+            showNotification('success-notification', 'Login successful! Welcome back.');
+        });
+        
+        signupForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            showLogin();
+            showNotification('success-notification', 'Account created successfully! Please login.');
+        });
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Any initialization code can go here
+        });
+    </script>
+</body>
+</html>
